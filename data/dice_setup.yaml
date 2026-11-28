@@ -1,0 +1,26 @@
+# Edit the dice to be rolled.
+# Min and Max are the interval to be rolled (including both Min and Max).
+# Rolls is the number of times to roll each die - if it's omitted, the die will be rolled once.
+# If either Min or Max are omitted, or they are not integers, default value will be used (1 for Min, 20 for Max).
+# If Max is smaller than Min, the die won't be rolled, and an error message will be shown instead.
+# Use '_' before the die names to ignore dice without needing to erase them.
+# Similarly, '_' can be used to ignore attributes without having to erase them.
+# All attributes are not case-sensitive, and die names can include spaces.
+
+d10:
+    Min: 1
+    Max: 10
+
+d20:
+    Min: 1
+    Max: 20
+    Rolls: 3
+
+d100: 
+    Min: 1
+    Max: 100
+    _Rolls: 2
+
+_Ignored Die:
+    Min: 0
+    Max: 1
