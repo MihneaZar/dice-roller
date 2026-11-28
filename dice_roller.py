@@ -3,6 +3,7 @@
 
 import numpy as np
 import subprocess
+import cursor
 import yaml
 import sys
 import os
@@ -55,7 +56,9 @@ def main():
 
         print(f"{name}: {rolls}\n")
 
+    cursor.hide()
     input("Rolls finished, press enter to continue.\n")
+    cursor.show()
     
 
 if __name__=="__main__":
