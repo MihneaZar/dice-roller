@@ -10,11 +10,11 @@ import os
 
 HOMEPATH   = os.path.dirname(os.path.realpath(__file__))
 DATAPATH   = f"{HOMEPATH}\\data"
-DICEFILE   = f"{DATAPATH}\\dice.yaml"
+DICEFILE   = f"{DATAPATH}\\dice_rolls.yaml"
 sys.stderr = open(f'{DATAPATH}\\errors.txt', "a")
 
 if not os.path.exists(DICEFILE):
-    os.replace(f"{DATAPATH}\\dice_setup.yaml", DICEFILE)
+    os.replace(f"{DATAPATH}\\dice_rolls_setup.yaml", DICEFILE)
 
 DEFAULTMIN   = 1
 DEFAULTMAX   = 20
