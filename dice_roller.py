@@ -1,6 +1,3 @@
-# TODO1: git repo
-# TODO2: more customizable rolls (Min, Max, Rolls)
-
 import numpy as np
 import subprocess
 import cursor
@@ -28,7 +25,6 @@ def main():
         return
     
     dice = yaml.safe_load(open(DICEFILE, encoding="utf-8"))
-    # input(dice)
 
     for name in dice:
         # '_' at beginning of name to ignore die
