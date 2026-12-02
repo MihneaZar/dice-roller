@@ -1,13 +1,8 @@
 # dice-roller
-Simple console dice roller with customizable dice.
-
-## Requirements
-- The [PyYAML](https://pypi.org/project/PyYAML/) library for customizing the dice;
-- The [cursor](https://pypi.org/project/cursor/) library for hiding the cursor in console.
+A simple graphic interface for creating and rolling dice.
 
 ## Additional Information
-Run with 'python3 dice_roller.py' to roll the custom dice.
-Run with 'python3 dice_roller.py --edit' or just 'python3 dice_roller.py -e' to edit the custom dice (in the YAML format).
+Run with 'python3 dice_roller.py'.
 Only tested on Windows 11.
 
 -------------------------------------------------------------------------
