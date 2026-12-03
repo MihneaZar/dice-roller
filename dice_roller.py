@@ -16,50 +16,93 @@
 # - turn program into an exe maybe, since it's gui
 
 
-from tkinter import Tk, Label, Button, LEFT, TOP
+from TkinterListGUI import TkinterListGUI
+
+
+from tkinter import Toplevel, Entry, Text, N, E, NE, StringVar, Label, Button, LEFT, TOP
 from tkinter.scrolledtext import ScrolledText
 
 
-MAIN_FONT = ("Arial", 20)
-DICE_PER_PAGE = 3
-EXTRA_ROWS = 2 # one row for adding dice, one row for moving between dice pages
-COLUMNS = 4
+MAINFONT = ("Arial", 20)
+
+
+def switch_die_type(widgets):
+    for widget in widgets["active"]:
+        widget.grid_remove()
+
+    for widget in widgets["inactive"]:
+        widget.grid()
+
+    copy_widgets = widgets["active"]
+    widgets["active"] = widgets["inactive"]
+    widgets["inactive"] = copy_widgets
+
+def add_die(root):
+    top = Toplevel()
+    top.geometry("520x450")
+    top.resizable(False, False)
+
+    top.title("Add die")
+
+    for column in range(3):
+        top.columnconfigure(column, weight=1)
+
+    for row in range(5):
+        top.rowconfigure(row, weight=1)
+
+    active_widgets = []
+    inactive_widgets = []
+    widgets = {"active": active_widgets, "inactive": inactive_widgets}
+
+    Button(top, command=lambda: top.destroy(), text="Cancel", font=MAINFONT).grid(column=0, row=4)
+    Button(top, command=lambda: switch_die_type(widgets), text="Switch type", width=10, font=MAINFONT).grid(column=1, row=4)
+    Button(top, text="Save", font=MAINFONT).grid(column=2, row=4)
+
+    row = 0
+    label = Label(top, text="Name", font=MAINFONT).grid(column=0, row=row, sticky=E)
+    die_name = Entry(top, width=15, font=MAINFONT)
+    die_name.grid(column=1, row=row)
+
+    row = 1
+    label = Label(top, text="Min", font=MAINFONT)
+    label.grid(column=0, row=row, sticky=E)
+    active_widgets.append(label)
+    die_min = Entry(top, width=15, font=MAINFONT)
+    die_min.grid(column=1, row=row)
+    active_widgets.append(die_min)
+
+    row = 2
+    label = Label(top, text="Max", font=MAINFONT)
+    label.grid(column=0, row=row, sticky=E)
+    active_widgets.append(label)
+    die_max = Entry(top, width=15, font=MAINFONT)
+    die_max.grid(column=1, row=row)
+    active_widgets.append(die_max)
+
+    row = 3
+    label = Label(top, text="Step", font=MAINFONT)
+    label.grid(column=0, row=row, sticky=E)
+    active_widgets.append(label)
+    die_step = Entry(top, width=15, font=MAINFONT)
+    die_step.grid(column=1, row=row)
+    active_widgets.append(die_step)
+
+    label = Label(top, text="List", font=MAINFONT)
+    label.grid(column=0, row=1, sticky=NE)
+    label.grid_remove()
+    inactive_widgets.append(label)
+    die_list = Text(top, width=15, height=6, font=MAINFONT)
+    die_list.grid(column=1, row=1, sticky=N)
+    die_list.grid_remove()
+    inactive_widgets.append(die_list)
 
 
 def main():
-    root = Tk()
-    root.geometry("1500x800")
-    root.title("Dice Roller")
+    listGUI = TkinterListGUI(rootTitle="Dice Roller", addFunction=add_die, addText="Add new die")
 
-    # dices = []
-    current_dices = ["test", "testing", "new test"]
+    listGUI.setItemsWidgets([])
 
-    # configuring grid weights for (DICE_PER_PAGE+1)xCOLUMNS grid
-    for i in range(DICE_PER_PAGE + EXTRA_ROWS):
-        root.rowconfigure(i, weight=1)
-
-    for i in range(COLUMNS):
-        root.columnconfigure(i, weight=1)
-
-    # rows with the dice (die name, last die roll, roll button, edit button)
-    for pos in range(len(current_dices)):
-        column = 0
-        Label(root, text=current_dices[pos], font=MAIN_FONT).grid(column=column, row=pos)
-        column += 1
-        Label(root, text="", font=MAIN_FONT).grid(column=column, row=pos)
-        column += 1
-        Button(root, text="Roll die", font=MAIN_FONT).grid(column=column, row=pos)
-        column += 1
-        Button(root, text="Edit die", font=MAIN_FONT).grid(column=column, row=pos)
-
-    # button for adding new die (regardless of whether this is the last page of dice or not)
-    Button(root, text="+", font=MAIN_FONT).grid(column=0, row=len(current_dices))
-
-    # buttons for moving between dice pages, TODO later
-    Button(root, text="<", font=MAIN_FONT).grid(column=0, row=DICE_PER_PAGE + EXTRA_ROWS - 1)
-    Button(root, text=">", font=MAIN_FONT).grid(column=COLUMNS - 1, row=DICE_PER_PAGE + EXTRA_ROWS - 1)
-
-    root.mainloop()
+    listGUI.mainloop()
 
 
 if __name__=="__main__":
