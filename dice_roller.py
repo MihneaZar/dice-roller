@@ -25,17 +25,24 @@ from tkinter.scrolledtext import ScrolledText
 
 MAINFONT = ("Arial", 20)
 
+# type of die
+INTERVAL_TYPE = "interval"
+LIST_TYPE     = "list"
 
 def switch_die_type(widgets):
-    for widget in widgets["active"]:
+    # hiding widgets of current die type
+    current_type = widgets["type"]
+
+    for widget in widgets[current_type]:
         widget.grid_remove()
 
-    for widget in widgets["inactive"]:
-        widget.grid()
+    # switching die type
+    current_type = LIST_TYPE if current_type == INTERVAL_TYPE else INTERVAL_TYPE
+    widgets["type"] = current_type
 
-    copy_widgets = widgets["active"]
-    widgets["active"] = widgets["inactive"]
-    widgets["inactive"] = copy_widgets
+    # showing widgets of changed die type
+    for widget in widgets[current_type]:
+        widget.grid()
 
 def add_die(root):
     top = Toplevel()
@@ -50,9 +57,9 @@ def add_die(root):
     for row in range(5):
         top.rowconfigure(row, weight=1)
 
-    active_widgets = []
-    inactive_widgets = []
-    widgets = {"active": active_widgets, "inactive": inactive_widgets}
+    interval_widgets = []
+    list_widgets = []
+    widgets = {"type": INTERVAL_TYPE, INTERVAL_TYPE: interval_widgets, LIST_TYPE: list_widgets}
 
     Button(top, command=lambda: top.destroy(), text="Cancel", font=MAINFONT).grid(column=0, row=4)
     Button(top, command=lambda: switch_die_type(widgets), text="Switch type", width=10, font=MAINFONT).grid(column=1, row=4)
@@ -66,35 +73,35 @@ def add_die(root):
     row = 1
     label = Label(top, text="Min", font=MAINFONT)
     label.grid(column=0, row=row, sticky=E)
-    active_widgets.append(label)
+    interval_widgets.append(label)
     die_min = Entry(top, width=15, font=MAINFONT)
     die_min.grid(column=1, row=row)
-    active_widgets.append(die_min)
+    interval_widgets.append(die_min)
 
     row = 2
     label = Label(top, text="Max", font=MAINFONT)
     label.grid(column=0, row=row, sticky=E)
-    active_widgets.append(label)
+    interval_widgets.append(label)
     die_max = Entry(top, width=15, font=MAINFONT)
     die_max.grid(column=1, row=row)
-    active_widgets.append(die_max)
+    interval_widgets.append(die_max)
 
     row = 3
     label = Label(top, text="Step", font=MAINFONT)
     label.grid(column=0, row=row, sticky=E)
-    active_widgets.append(label)
+    interval_widgets.append(label)
     die_step = Entry(top, width=15, font=MAINFONT)
     die_step.grid(column=1, row=row)
-    active_widgets.append(die_step)
+    interval_widgets.append(die_step)
 
     label = Label(top, text="List", font=MAINFONT)
     label.grid(column=0, row=1, sticky=NE)
     label.grid_remove()
-    inactive_widgets.append(label)
+    list_widgets.append(label)
     die_list = Text(top, width=15, height=6, font=MAINFONT)
     die_list.grid(column=1, row=1, sticky=N)
     die_list.grid_remove()
-    inactive_widgets.append(die_list)
+    list_widgets.append(die_list)
 
 
 def main():
