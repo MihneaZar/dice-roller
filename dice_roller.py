@@ -182,7 +182,8 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     # setting focus to name entry
     # add_edit_widgets[NAME].focus_set()
 
-    # binding ctrl+c to cancel
+    # binding esc and ctrl+c to cancel
+    top.bind("<Escape>", lambda _: top.destroy())
     top.bind("<Control-c>", lambda _: top.destroy())
     top.bind("<Control-C>", lambda _: top.destroy())
 
@@ -204,9 +205,13 @@ def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name
 
     if widgets[TYPE] == INTERVAL_TYPE:
         try:
-            die[MIN]  = float(widgets[INTERVAL_TYPE][MIN].get())
-            die[MAX]  = float(widgets[INTERVAL_TYPE][MAX].get())
-            die[STEP] = float(widgets[INTERVAL_TYPE][STEP].get())
+            for attr in DIE_ATTR[INTERVAL_TYPE]:
+                die[attr] = float(widgets[INTERVAL_TYPE][attr].get())
+
+                # transforming attribute to int if possible
+                if die[attr].is_integer():
+                    die[attr] = int(die[attr])
+
         except:
             # one of the attributes is not a number
             for attr in DIE_ATTR[INTERVAL_TYPE]:
@@ -226,14 +231,15 @@ def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name
     else:
         die[LIST] = widgets[LIST_TYPE][LIST].get("1.0","end-1c").split("\n")
 
-        # only allowing list with two or more items
-        if len(die[LIST]) < 2:
-            showerror("Input error", "List must contain at least two items.", parent=top)
+        # only allowing list with two or more distinct items (to avoid potential future issues)
+        if len(die[LIST]) < 2 or all(item == die[LIST][0] for item in die[LIST]):
+            showerror("Input error", "List must contain at least two distinct items.", parent=top)
             return
 
         if any((not item or item.isspace() for item in die[LIST])):
             if not askyesno("Empty item", "List includes empty item, do you want to save die?", parent=top, icon=WARNING):
                 return
+
 
     # editing die at die_pos
     if die_pos is not None:
@@ -268,7 +274,7 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
     die_widgets.append(die_roll_label)
 
     # roll button
-    die_widgets.append(Button(listGUI.getRoot(), command=lambda: roll_die(die_roll_label, dice[die_pos]), text="Roll", font=MAINFONT))
+    die_widgets.append(Button(listGUI.getRoot(), command=lambda: roll_die(die_roll_label, dice, die_pos), text="Roll", font=MAINFONT))
 
     # edit button
     die_widgets.append(Button(listGUI.getRoot(), command=lambda: add_edit_die(listGUI, dice, die_pos, die_name_label), text="Edit", font=MAINFONT))
@@ -279,15 +285,26 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
     return die_widgets
 
 RANDOM_ROLL_RANGE = range(3, 6) # range for animation rolls before it settles
-RANDOM_ROLL_SLEEP = 0.2         # time it waits for each random roll in animation 
-def roll_die(label, die):
+RANDOM_ROLL_SLEEP = 0.2         # time it waits for each random roll in animation
+def roll_die(label, dice, die_pos):
+    die = dice[die_pos]
+
     # interval type die
     if MIN in die:
         # for the sake of simplicity, we take the amount of steps from min value to max value, based on the value of step
         # and that way, we multiply a random number of steps (smaller or equal to the steps to max) with the value of step
         # and add it to the min value, to obtain a random value between min and max
-        interval = (float(die[MAX]) - float(die[MIN])) // float(die[STEP])
-        label.configure(text=str(float(die[MIN]) + float(die[STEP]) * randint(interval + 1)))
+        interval = (die[MAX] - die[MIN]) // die[STEP]
+
+        # calculating the maximum number of decimal places
+        # there is no need with a higher precision
+        max_decimals = 0
+        for attr in DIE_ATTR[INTERVAL_TYPE]:
+            attr_str = str(die[attr])
+            if '.' in attr_str and max_decimals < len(attr_str[attr_str.find('.')+1:]):
+                max_decimals = len(attr_str[attr_str.find('.')+1:])
+
+        label.configure(text=str(round(die[MIN] + die[STEP] * randint(interval + 1), max_decimals)))
     # list type die
     else:
         # a simple choice from the list
@@ -306,12 +323,20 @@ def delete_die(listGUI: TkinterListGUI, dice, die_pos):
 
 
 ROLL_LABEL_POS = 1 # position of the roll label on each die row
+SHIFT_NUMBERS = {1: "!", 2: "@", 3: "#", 4: "$"} # shift+number to edit die at that position
 def set_page_bindings(listGUI: TkinterListGUI, dice_widgets, indexes, dice):
-    print(len(dice_widgets))
     for pos in range(len(dice_widgets)):
         label = dice_widgets[pos][ROLL_LABEL_POS]
-        die = dice[indexes[pos]]
-        listGUI.getRoot().bind(f"{pos + 1}", lambda _, label=label, die=die: roll_die(label, die))
+        # number of dice to roll
+        listGUI.getRoot().bind(f"{pos + 1}", lambda _, label=label: roll_die(label, dice, indexes[pos]))
+        # shift+number to edit
+        listGUI.getRoot().bind(SHIFT_NUMBERS[pos + 1], lambda _, label=label: add_edit_die(listGUI, dice, die_pos=indexes[pos], die_name_label=label))
+        # ctrl+number to delete
+        # this does not currently work
+        listGUI.getRoot().bind(f"<Control-{pos + 1}>", lambda _: delete_die(listGUI, dice, die_pos=indexes[pos]))
+
+    if indexes:
+        listGUI.getRoot().bind("<Delete>", lambda _: delete_die(listGUI, dice, indexes[-1]))
 
 
 def main():
