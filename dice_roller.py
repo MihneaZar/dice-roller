@@ -17,6 +17,9 @@ DATAPATH = f"{HOMEPATH}\\data"
 DICEPATH = f"{DATAPATH}\\dice_data.json"  
 # sys.stderr  = open(f'{DATAPATH}\\errors.txt', "a")
 
+if not os.path.exists(DATAPATH):
+    os.mkdir(DATAPATH)
+
 if not os.path.exists(DICEPATH):
     with open(DICEPATH, 'w') as file:
         json.dump([], file, ensure_ascii=False, indent=4)
