@@ -1,3 +1,9 @@
+# TODO:
+# -> README documentation
+# -> deleting specific die from keypress
+# -> transform into exe
+# -> make a cute lil icon
+
 from tkinter import Toplevel, Entry, Text, Label, Button, N, E, NE, END 
 from tkinter.messagebox import showerror, askyesno, WARNING
 from TkinterListGUI import TkinterListGUI
@@ -179,15 +185,14 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     Button(top, command=lambda: switch_die_type(add_edit_widgets), text="Switch type", width=10, font=MAINFONT).grid(column=1, row=4)
     Button(top, command=lambda: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label), text="Save", font=MAINFONT).grid(column=2, row=4)
 
-    # setting focus to name entry
-    # add_edit_widgets[NAME].focus_set()
-
     # binding esc and ctrl+c to cancel
     top.bind("<Escape>", lambda _: top.destroy())
     top.bind("<Control-c>", lambda _: top.destroy())
     top.bind("<Control-C>", lambda _: top.destroy())
 
-    # binding left/right arrow keys to switch type
+    # binding ctrl+t and left/right arrow keys to switch type
+    top.bind("<Control-t>", lambda _: switch_die_type(add_edit_widgets))
+    top.bind("<Control-T>", lambda _: switch_die_type(add_edit_widgets))
     top.bind("<Left>", lambda _: switch_die_type(add_edit_widgets))
     top.bind("<Right>", lambda _: switch_die_type(add_edit_widgets))
 
