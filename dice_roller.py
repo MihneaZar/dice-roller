@@ -20,11 +20,11 @@ from TkinterListGUI import TkinterListGUI
 
 
 from tkinter import Toplevel, Entry, Text, Label, Button, N, E, NE, END 
+from tkinter.messagebox import showerror, askyesno, WARNING
 from numpy.random import randint, choice
 import json
 import sys
 import os
-
 
 HOMEPATH = os.path.dirname(os.path.realpath(__file__))
 DATAPATH = f"{HOMEPATH}\\data"
@@ -63,10 +63,12 @@ LABELS = "labels"
 
 # widgets for adding and editing widgets (name, min, max, step, list)
 # in case of editing, it starts with the existing die attributes
-def create_add_edit_widgets(top, die=None):
+def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=None):
     # all labels for adding/editing dice that change based on die type are placed directly into the vector corresponding to the type
     # as opposed to the actual entries from where the values need to be extracted, the labels only need to be grid_remove'd and grid'ed
     add_edit_widgets = {INTERVAL_TYPE: {LABELS: []}, LIST_TYPE: {LABELS: []}}
+
+    die = dice[die_pos] if die_pos is not None else None
 
     row = 0
     label = Label(top, text="Name", font=MAINFONT).grid(column=0, row=row, sticky=E)
@@ -108,7 +110,23 @@ def create_add_edit_widgets(top, die=None):
     # editing, adding existing data
     if die and STEP in die: 
         die_step.insert(0, die[STEP])
+    # setting 1 as default step
+    else:
+        die_step.insert(0, 1)
     add_edit_widgets[INTERVAL_TYPE][STEP] = die_step
+
+    # binding up arrow key to return to previous attribute entry
+    # binding down arrow key and enter to move to the next attribute entry
+    # switch_die_type does it for the die_name entry (it needs to change between die_max and die_list)
+    die_min.bind("<Up>", lambda _: die_name.focus_set())
+    die_min.bind("<Down>", lambda _: die_max.focus_set())
+    die_min.bind("<Return>", lambda _: die_max.focus_set())
+    die_max.bind("<Up>", lambda _: die_min.focus_set())
+    die_max.bind("<Down>", lambda _: die_step.focus_set())
+    die_max.bind("<Return>", lambda _: die_step.focus_set())
+    die_step.bind("<Up>", lambda _: die_max.focus_set())
+    die_step.bind("<Down>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
+    die_step.bind("<Return>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
 
     label = Label(top, text="List", font=MAINFONT)
     label.grid(column=0, row=1, sticky=NE)
@@ -146,6 +164,14 @@ def switch_die_type(widgets):
     for attr in DIE_ATTR[current_type]:
         widgets[current_type][attr].grid()
 
+    # binding enter on die_name entry to the first type attribute
+    next_entry = widgets[current_type][DIE_ATTR[current_type][0]]
+    widgets[NAME].bind("<Return>", lambda _: next_entry.focus_set())
+    widgets[NAME].bind("<Down>", lambda _: next_entry.focus_set())
+
+    # setting focus to name
+    widgets[NAME].focus_set()
+
 def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=None):
     top = Toplevel()
     top.geometry("520x450")
@@ -159,10 +185,10 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     for row in range(5):
         top.rowconfigure(row, weight=1)
 
-    die = dice[die_pos] if die_pos else None
-    add_edit_widgets = create_add_edit_widgets(top, die)
+    # die = dice[die_pos] if die_pos is not None else None
+    add_edit_widgets = create_add_edit_widgets(listGUI, top, dice, die_pos, die_name_label)
     # starting with interval if die has not been provided (when adding a new die) or die type is interval (and therefore MIN property is present)
-    add_edit_widgets[TYPE] = LIST_TYPE if not die or MIN in die else INTERVAL_TYPE
+    add_edit_widgets[TYPE] = LIST_TYPE if die_pos is None or MIN in dice[die_pos] else INTERVAL_TYPE
 
     # running the swith once, so that only the current type property entries are displayed
     # since this function switches, we start with the opposite type
@@ -173,16 +199,61 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     Button(top, command=lambda: switch_die_type(add_edit_widgets), text="Switch type", width=10, font=MAINFONT).grid(column=1, row=4)
     Button(top, command=lambda: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label), text="Save", font=MAINFONT).grid(column=2, row=4)
 
+    # setting focus to name entry
+    # add_edit_widgets[NAME].focus_set()
+
+    # binding ctrl+c to cancel
+    top.bind("<Control-c>", lambda _: top.destroy())
+    top.bind("<Control-C>", lambda _: top.destroy())
+
+    # binding left/right arrow keys to switch type
+    top.bind("<Left>", lambda _: switch_die_type(add_edit_widgets))
+    top.bind("<Right>", lambda _: switch_die_type(add_edit_widgets))
+
+    # binding ctrl+s to save 
+    top.bind("<Control-s>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
+    top.bind("<Control-S>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
+
 def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name_label=None):
     die = {NAME: widgets[NAME].get()}
 
+    # not accepting blank die name
+    if not die[NAME] or die[NAME].isspace():
+        showerror("Input error", "Name cannot be blank.", parent=top)
+        return
+
     if widgets[TYPE] == INTERVAL_TYPE:
-        die[MIN]  = widgets[INTERVAL_TYPE][MIN].get()
-        die[MAX]  = widgets[INTERVAL_TYPE][MAX].get()
-        die[STEP] = widgets[INTERVAL_TYPE][STEP].get()
+        try:
+            die[MIN]  = float(widgets[INTERVAL_TYPE][MIN].get())
+            die[MAX]  = float(widgets[INTERVAL_TYPE][MAX].get())
+            die[STEP] = float(widgets[INTERVAL_TYPE][STEP].get())
+        except:
+            # one of the attributes is not a number
+            for attr in DIE_ATTR[INTERVAL_TYPE]:
+                if attr not in die:
+                    showerror("Input error", f"{attr.capitalize()} value must be a number.", parent=top)
+                    return
+
+        # max must be higher than min
+        if die[MAX] <= die[MIN]:
+            showerror("Input error", f"Max value must be higher than Min value.", parent=top)
+            return
+
+        if die[MAX] - die[MIN] < die[STEP]:
+            showerror("Input error", f"Difference between Max and Min must be higher than Step.", parent=top)
+            return
 
     else:
         die[LIST] = widgets[LIST_TYPE][LIST].get("1.0","end-1c").split("\n")
+
+        # only allowing list with two or more items
+        if len(die[LIST]) < 2:
+            showerror("Input error", "List must contain at least two items.", parent=top)
+            return
+
+        if any((not item or item.isspace() for item in die[LIST])):
+            if not askyesno("Empty item", "List includes empty item, do you want to save die?", parent=top, icon=WARNING):
+                return
 
     # editing die at die_pos
     if die_pos is not None:
@@ -243,12 +314,13 @@ def roll_die(label, die):
 def delete_die(listGUI: TkinterListGUI, dice, die_pos):
     # unfortunately, all widgets have to be recreated when a die is deleted
     # since their position in both the dice vector and the widget lists have changed
-    del dice[die_pos]
-    listGUI.changeItemsWidgets(deleteItems=range(len(dice) + 1), addItems=[create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
+    if askyesno(f"Delete", f"Delete '{dice[die_pos][NAME]}'?"):
+        del dice[die_pos]
+        listGUI.changeItemsWidgets(deleteItems=range(len(dice) + 1), addItems=[create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
 
-    # saving changes
-    with open(DICEPATH, 'w') as file:
-        json.dump(dice, file, ensure_ascii=False, indent=4)
+        # saving changes
+        with open(DICEPATH, 'w') as file:
+            json.dump(dice, file, ensure_ascii=False, indent=4)
 
 
 def main():
