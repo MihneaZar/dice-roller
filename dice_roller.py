@@ -323,10 +323,20 @@ def delete_die(listGUI: TkinterListGUI, dice, die_pos):
             json.dump(dice, file, ensure_ascii=False, indent=4)
 
 
+ROLL_LABEL_POS  = 1 # position of the roll label on each die row
+def set_page_bindings(listGUI: TkinterListGUI, dice_widgets, indexes, dice):
+    print(len(dice_widgets))
+    for pos in range(len(dice_widgets)):
+        label = dice_widgets[pos][ROLL_LABEL_POS]
+        die = dice[indexes[pos]]
+        listGUI.getRoot().bind(f"{pos + 1}", lambda _, label=label, die=die: roll_die(label, die))
+
+
 def main():
     dice = json.load(open(DICEPATH, encoding="utf-8"))
 
-    listGUI = TkinterListGUI(rootGeometry="750x600", rootTitle="Dice Roller", addFunction=lambda listGUI: add_edit_die(listGUI, dice), addText="Add new die", itemsShown=4, columnNo=5)
+    listGUI = TkinterListGUI(rootGeometry="750x600", rootTitle="Dice Roller", addFunction=lambda listGUI: add_edit_die(listGUI, dice), addText="Add new die", 
+                             itemsShown=4, columnNo=5, onPageChange=lambda listGUI, dice_widgets, indexes: set_page_bindings(listGUI, dice_widgets, indexes, dice))
 
     listGUI.mainloop([create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
 
