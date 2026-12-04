@@ -1,29 +1,9 @@
-# TODO:
-# - saving and reading dice (json file in data)
-#
-# - page for adding and editing dice: 
-#   -> minimum, maximum, and step (the difference between two consecutive values in the interval, 1 if ints, 0.1 if at least one float)
-#   -> list of possible options (ScrolledText)
-#   -> button for switching between the two modes
-#   -> cancel and save buttons
-#
-# - rolling die: 
-#   -> maybe animation (change the label between random options from the interval/list)
-#   -> (this one is probably too complicated for no reason) alternatively, instead of randomly selecting, run for a random amount of time and settle on an option
-#   -> keep last roll (beyond current running of the program? eh probably no)
-#   -> maybe history of rolls?
-#
-# - turn program into an exe maybe, since it's gui
-
-
-from TkinterListGUI import TkinterListGUI
-
-
 from tkinter import Toplevel, Entry, Text, Label, Button, N, E, NE, END 
 from tkinter.messagebox import showerror, askyesno, WARNING
+from TkinterListGUI import TkinterListGUI
 from numpy.random import randint, choice
+from time import sleep
 import json
-import sys
 import os
 
 HOMEPATH = os.path.dirname(os.path.realpath(__file__))
@@ -298,6 +278,8 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
 
     return die_widgets
 
+RANDOM_ROLL_RANGE = range(3, 6) # range for animation rolls before it settles
+RANDOM_ROLL_SLEEP = 0.2         # time it waits for each random roll in animation 
 def roll_die(label, die):
     # interval type die
     if MIN in die:
@@ -323,7 +305,7 @@ def delete_die(listGUI: TkinterListGUI, dice, die_pos):
             json.dump(dice, file, ensure_ascii=False, indent=4)
 
 
-ROLL_LABEL_POS  = 1 # position of the roll label on each die row
+ROLL_LABEL_POS = 1 # position of the roll label on each die row
 def set_page_bindings(listGUI: TkinterListGUI, dice_widgets, indexes, dice):
     print(len(dice_widgets))
     for pos in range(len(dice_widgets)):
