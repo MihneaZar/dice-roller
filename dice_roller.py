@@ -328,12 +328,12 @@ def set_page_bindings(listGUI: TkinterListGUI, dice_widgets, indexes, dice):
     for pos in range(len(dice_widgets)):
         label = dice_widgets[pos][ROLL_LABEL_POS]
         # number of dice to roll
-        listGUI.getRoot().bind(f"{pos + 1}", lambda _, label=label: roll_die(label, dice, indexes[pos]))
+        listGUI.getRoot().bind(f"{pos + 1}", lambda _, label=label, pos=pos: roll_die(label, dice, indexes[pos]))
         # shift+number to edit
-        listGUI.getRoot().bind(SHIFT_NUMBERS[pos + 1], lambda _, label=label: add_edit_die(listGUI, dice, die_pos=indexes[pos], die_name_label=label))
+        listGUI.getRoot().bind(SHIFT_NUMBERS[pos + 1], lambda _, label=label, pos=pos: add_edit_die(listGUI, dice, die_pos=indexes[pos], die_name_label=label))
         # ctrl+number to delete
         # this does not currently work
-        listGUI.getRoot().bind(f"<Control-{pos + 1}>", lambda _: delete_die(listGUI, dice, die_pos=indexes[pos]))
+        listGUI.getRoot().bind(f"<Control-{pos + 1}>", lambda _, pos=pos: delete_die(listGUI, dice, die_pos=indexes[pos]))
 
     if indexes:
         listGUI.getRoot().bind("<Delete>", lambda _: delete_die(listGUI, dice, indexes[-1]))
