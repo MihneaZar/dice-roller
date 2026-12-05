@@ -339,6 +339,10 @@ def delete_die(listGUI: TkinterListGUI, dice, die_pos):
 # direction =  0 -> first die on page 
 # sending selected position as a vector of one to pass by reference
 def change_selected_die(selected_pos, listGUI: TkinterListGUI, dice_widgets, indexes, dice, direction=0):
+    # guard for no dice added yet
+    if not dice_widgets:
+        return
+
     curr_pos = selected_pos[0]
     
     # deselecting current die 
