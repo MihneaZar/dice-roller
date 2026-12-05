@@ -32,7 +32,7 @@ except:
         json.dump([], file, ensure_ascii=False, indent=4)
 
 MAINFONT = ("Arial", 20)
-# bold for showing focus 
+# bold for showing selected die 
 MAINFONTBOLD = ("Arial", 20, "bold")
 
 # die types
@@ -339,11 +339,11 @@ def delete_die(listGUI: TkinterListGUI, dice, die_pos):
 # direction = -1 -> previous die (up)
 # direction = +1 -> next die (down)
 # direction =  0 -> first die on page 
-# sending focus position as a vector of one to pass by reference
-def change_die_focus(focus_pos, listGUI: TkinterListGUI, dice_widgets, indexes, dice, direction=0):
-    curr_pos = focus_pos[0]
+# sending selected position as a vector of one to pass by reference
+def change_selected_die(selected_pos, listGUI: TkinterListGUI, dice_widgets, indexes, dice, direction=0):
+    curr_pos = selected_pos[0]
     
-    # defocusing current die 
+    # deselecting current die 
     dice_widgets[curr_pos][DIE_LABEL_POS].configure(font=MAINFONT)
 
     # calculating new position
@@ -358,30 +358,30 @@ def change_die_focus(focus_pos, listGUI: TkinterListGUI, dice_widgets, indexes, 
         if len(dice_widgets) - 1 < new_pos:
             new_pos = 0
 
-    # focusing new die
-    focus_pos[0] = new_pos
+    # selecting new die
+    selected_pos[0] = new_pos
     dice_widgets[new_pos][DIE_LABEL_POS].configure(font=MAINFONTBOLD)
 
-    # rebinding space, enter, and delete keys to roll, edit, and delete focused die
+    # rebinding space, enter, and delete keys to roll, edit, and delete selected die
     listGUI.getRoot().bind("<space>", lambda _: roll_die(dice_widgets[new_pos][ROLL_LABEL_POS], dice, indexes[new_pos]))
     listGUI.getRoot().bind("<Return>", lambda _: add_edit_die(listGUI, dice, die_pos=indexes[new_pos], die_name_label=dice_widgets[new_pos][DIE_LABEL_POS]))
     listGUI.getRoot().bind("<Delete>", lambda _: delete_die(listGUI, dice, die_pos=indexes[new_pos]))
 
 
 def set_page_bindings(listGUI: TkinterListGUI, dice_widgets, indexes, dice):
-    # unfocusing all dice name labels
+    # unselecting all dice name labels
     for widgets in dice_widgets:
         widgets[DIE_LABEL_POS].configure(font=MAINFONT)
 
     # using a vector to pass by reference
-    focus_pos = [0]
+    selected_pos = [0]
 
-    # focusing die in position 0
-    change_die_focus(focus_pos, listGUI, dice_widgets, indexes, dice)
+    # selecting die in position 0
+    change_selected_die(selected_pos, listGUI, dice_widgets, indexes, dice)
 
-    # rebinding up and down arrows with the new focus_info (die name labels)
-    listGUI.getRoot().bind("<Up>", lambda _: change_die_focus(focus_pos, listGUI, dice_widgets, indexes, dice, -1))
-    listGUI.getRoot().bind("<Down>", lambda _: change_die_focus(focus_pos, listGUI, dice_widgets, indexes, dice, +1))
+    # rebinding up and down arrows with the new selected_pos (die name labels)
+    listGUI.getRoot().bind("<Up>", lambda _: change_selected_die(selected_pos, listGUI, dice_widgets, indexes, dice, -1))
+    listGUI.getRoot().bind("<Down>", lambda _: change_selected_die(selected_pos, listGUI, dice_widgets, indexes, dice, +1))
 
 
 def main():
