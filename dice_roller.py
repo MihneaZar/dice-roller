@@ -288,7 +288,7 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
     die_widgets.append(die_roll_label)
 
     # roll button
-    die_widgets.append(Button(listGUI.getRoot(), command=lambda: roll_die(die_roll_label, dice, die_pos), text="Roll", font=MAINFONT))
+    die_widgets.append(Button(listGUI.getRoot(), command=lambda: roll_die(die_roll_label, dice[die_pos]), text="Roll", font=MAINFONT))
 
     # edit button
     die_widgets.append(Button(listGUI.getRoot(), command=lambda: add_edit_die(listGUI, dice, die_pos, die_name_label), text="Edit", font=MAINFONT))
@@ -300,9 +300,7 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
 
 RANDOM_ROLL_RANGE = range(3, 6) # range for animation rolls before it settles
 RANDOM_ROLL_SLEEP = 0.2         # time it waits for each random roll in animation
-def roll_die(label, dice, die_pos):
-    die = dice[die_pos]
-
+def roll_die(label, die):
     # interval type die
     if MIN in die:
         # for the sake of simplicity, we take the amount of steps from min value to max value, based on the value of step
@@ -363,7 +361,7 @@ def change_selected_die(selected_pos, listGUI: TkinterListGUI, dice_widgets, ind
     dice_widgets[new_pos][DIE_LABEL_POS].configure(font=MAINFONTBOLD)
 
     # rebinding space, enter, and delete keys to roll, edit, and delete selected die
-    listGUI.getRoot().bind("<space>", lambda _: roll_die(dice_widgets[new_pos][ROLL_LABEL_POS], dice, indexes[new_pos]))
+    listGUI.getRoot().bind("<space>", lambda _: roll_die(dice_widgets[new_pos][ROLL_LABEL_POS], dice[indexes[new_pos]]))
     listGUI.getRoot().bind("<Return>", lambda _: add_edit_die(listGUI, dice, die_pos=indexes[new_pos], die_name_label=dice_widgets[new_pos][DIE_LABEL_POS]))
     listGUI.getRoot().bind("<Delete>", lambda _: delete_die(listGUI, dice, die_pos=indexes[new_pos]))
 
