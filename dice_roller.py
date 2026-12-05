@@ -8,17 +8,15 @@ from tkinter import Toplevel, Entry, Text, Label, Button, N, E, NE, END
 from tkinter.messagebox import showerror, askyesno, WARNING
 from TkinterListGUI import TkinterListGUI
 from numpy.random import randint, choice
+from pathlib import Path
 from time import sleep
 import json
 import os
 
-HOMEPATH = os.path.dirname(os.path.realpath(__file__))
-DATAPATH = f"{HOMEPATH}\\data"
-DICEPATH = f"{DATAPATH}\\dice_data.json"  
-# sys.stderr  = open(f'{DATAPATH}\\errors.txt', "a")
-
-if not os.path.exists(DATAPATH):
-    os.mkdir(DATAPATH)
+# HOMEPATH = os.path.dirname(os.path.realpath(__file__))
+# DATAPATH = f"{HOMEPATH}\\data"
+# DICEPATH = f"{DATAPATH}\\dice_data.json"
+DICEPATH = f"{Path.home()}\\dice_roller_data.json"
 
 if not os.path.exists(DICEPATH):
     with open(DICEPATH, 'w') as file:
