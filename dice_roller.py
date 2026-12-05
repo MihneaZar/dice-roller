@@ -131,6 +131,11 @@ def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=Non
         die_name.insert(END, "\n".join(die[LIST]))
     add_edit_widgets[LIST_TYPE][LIST] = die_list
 
+    # binding control+up arrow key to focus on die_name
+    # and control+down arrow key to save_die
+    die_list.bind("<Control-Up>", lambda _: die_name.focus_set())
+    die_list.bind("<Control-Down>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
+
     return add_edit_widgets
 
 def switch_die_type(widgets):
