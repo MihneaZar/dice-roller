@@ -1,6 +1,5 @@
 # TODO:
 # -> README documentation
-# -> deleting specific die from keypress
 # -> transform into exe
 # -> make a cute lil icon
 
@@ -128,7 +127,7 @@ def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=Non
     die_list.grid(column=1, row=1, sticky=N)
     # editing, adding existing data
     if die and LIST in die: 
-        die_name.insert(END, "\n".join(die[LIST]))
+        die_list.insert(END, "\n".join(die[LIST]))
     add_edit_widgets[LIST_TYPE][LIST] = die_list
 
     # binding control+up arrow key to focus on die_name
@@ -205,8 +204,8 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     # binding ctrl+t and left/right arrow keys to switch type
     top.bind("<Control-t>", lambda _: switch_die_type(add_edit_widgets))
     top.bind("<Control-T>", lambda _: switch_die_type(add_edit_widgets))
-    top.bind("<Left>", lambda _: switch_die_type(add_edit_widgets))
-    top.bind("<Right>", lambda _: switch_die_type(add_edit_widgets))
+    top.bind("<Control-Left>", lambda _: switch_die_type(add_edit_widgets))
+    top.bind("<Control-Right>", lambda _: switch_die_type(add_edit_widgets))
 
     # binding ctrl+s to save 
     top.bind("<Control-s>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
@@ -241,6 +240,12 @@ def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name
             showerror("Input error", f"Max value must be higher than Min value.", parent=top)
             return
 
+        # step must be positive
+        if die[STEP] <= 0:
+            showerror("Input error", f"Step value must be strictly positive.", parent=top)
+            return
+
+        # step must be equal or lower to max - min, to have at least two distinct values in the interval
         if die[MAX] - die[MIN] < die[STEP]:
             showerror("Input error", f"Difference between Max and Min must be higher than Step.", parent=top)
             return
