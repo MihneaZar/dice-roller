@@ -1,4 +1,4 @@
 __pycache__/
 output/
-exe_help.txt
-dice_roller_exe.json
+dice_roller.exe
+_internal/
