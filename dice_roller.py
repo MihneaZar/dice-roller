@@ -177,7 +177,7 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     # unbinding stupid tab feature for cycling through buttons
     top.bind("<Tab>", lambda _: "break") # dont ask me why it specifically has to be "break"
 
-    if not die_pos:
+    if die_pos is None:
         top.title("Add die")
     else:
         top.title("Edit die")
