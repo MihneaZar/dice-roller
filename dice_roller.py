@@ -24,7 +24,7 @@ if not os.path.exists(DICEPATH):
 # overwriting dice data if it's corrupted
 try: 
     json.load(open(DICEPATH, encoding="utf-8"))
-except:
+except (FileNotFoundError, UnicodeDecodeError, json.decoder.JSONDecodeError):
     with open(DICEPATH, 'w') as file:
         json.dump([], file, ensure_ascii=False, indent=4)
 
@@ -222,13 +222,15 @@ def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name
     if widgets[TYPE] == INTERVAL_TYPE:
         try:
             for attr in DIE_ATTR[INTERVAL_TYPE]:
-                die[attr] = float(widgets[INTERVAL_TYPE][attr].get())
+                # first try as integer
+                try:
+                    die[attr] = int(widgets[INTERVAL_TYPE][attr].get())
+                # then as float
+                # if this fails, the format of the attribute is wrong
+                except ValueError:
+                    die[attr] = float(widgets[INTERVAL_TYPE][attr].get())
 
-                # transforming attribute to int if possible
-                if die[attr].is_integer():
-                    die[attr] = int(die[attr])
-
-        except:
+        except ValueError:
             # one of the attributes is not a number
             for attr in DIE_ATTR[INTERVAL_TYPE]:
                 if attr not in die:
@@ -309,7 +311,7 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
 RANDOM_ROLL_RANGE = range(3, 6) # range for animation rolls before it settles
 RANDOM_ROLL_SLEEP = 0.2         # time it waits for each random roll in animation
 def roll_die(label, die):
-    # interval type die
+    # interval-type die
     if MIN in die:
         # for the sake of simplicity, we take the amount of steps from min value to max value, based on the value of step
         # and that way, we multiply a random number of steps (smaller or equal to the steps to max) with the value of step
@@ -324,8 +326,14 @@ def roll_die(label, die):
             if '.' in attr_str and max_decimals < len(attr_str[attr_str.find('.')+1:]):
                 max_decimals = len(attr_str[attr_str.find('.')+1:])
 
-        label.configure(text=str(round(die[MIN] + die[STEP] * randint(interval + 1), max_decimals)))
-    # list type die
+        value = die[MIN] + die[STEP] * randint(interval + 1)
+        # since the value is directly calculated only using Min and Step, if only Max is float, it will still output an int
+        # this is purely for consistency
+        value = float(value) if isinstance(die[MAX], float) else value 
+
+        label.configure(text=str(round(value, max_decimals)))
+
+    # list-type die
     else:
         # a simple choice from the list
         label.configure(text=choice(die[LIST]))

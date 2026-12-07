@@ -1,7 +1,3 @@
-# TODO: 
-# -> README documentation
-# -> link to dice roller as example
-
 from typing import Callable, NoReturn, Union
 from tkinter import Tk, Widget, Button
 from tkinter.font import Font
