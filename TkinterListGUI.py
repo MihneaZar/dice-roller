@@ -11,7 +11,7 @@ class TkinterListGUI:
 
     def __init__(self, root: Tk = None, rootGeometry: str = "1500x800", resizeable: Union[bool, tuple[bool, bool]] = True, rootTitle: str = "Tkinter List GUI", 
                  addFunction: Callable[[], NoReturn] = None, addText: str = '+', itemsShown: int = 3, columnNo: int = 4,
-                 buttonFont: Font = ("Arial", 20), onPageChange: Callable[[list[list[Widget]], list[int]], NoReturn] = None):
+                 buttonFont: Font = ("Arial", 20), onPageChange: Callable[[list[list[Widget]], list[int]], NoReturn] = None, unbindTab: bool = False):
         """Initializes Tkinter interface.
 
         Important Notes:
@@ -58,6 +58,10 @@ class TkinterListGUI:
                                     The function will be provided the TkinterListGUI object, the list of items currently displayed, and the list of the item indexes. 
                                     This can be used for things like setting key bindings or focus on a specific widget, depending on their position on the page.
 
+            unbindTab (bool): by default, Tkinter allows cycling through all the buttons in the window with the Tab key (to be 'clickable' with Space).
+                              If allowing full keyboard control through separate binds, this feature is unnecessary.
+                              Therefore, setting unbindTab to True will overwrite this Tab bind for the root window. 
+
         Returns:
             TkinterListGUI object.
             
@@ -73,9 +77,6 @@ class TkinterListGUI:
         root.geometry(rootGeometry)
         root.resizable(resizeable[0], resizeable[1])
         root.title(rootTitle)
-
-        # binding escape to exit
-        root.bind("<Escape>", lambda _: root.destroy())
 
         # setting internal properties
         self._root = root
@@ -111,6 +112,12 @@ class TkinterListGUI:
         # creating the '<' and '>' buttons
         self._prevPage = Button(text='<', command=lambda: self._changePage(-1), font=buttonFont)
         self._nextPage = Button(text='>', command=lambda: self._changePage(+1), font=buttonFont)
+
+        # binding escape to exit
+        root.bind("<Escape>", lambda _: root.destroy())
+        # unbinding tab cycling through buttons in root window
+        if unbindTab:
+            root.bind("<Tab>", lambda _: "break") # dont ask me why it specifically has to be "break"
 
         # binding '='/ctrl+n, arrow left, arrow right to the '+', '<', and '>' functions
         if addFunction:
