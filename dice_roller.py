@@ -181,6 +181,9 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     # unbinding stupid tab feature for cycling through buttons
     top.bind("<Tab>", lambda _: "break") # dont ask me why it specifically has to be "break"
 
+    # setting icon
+    top.iconbitmap(f"{DATAPATH}/icon.ico")
+
     if die_pos is None:
         top.title("Add die")
     else:
@@ -414,10 +417,8 @@ def main():
     dice = json.load(open(DICEPATH, encoding="utf-8"))
 
     listGUI = TkinterListGUI(rootGeometry="750x600", rootTitle="Dice Roller", addFunction=lambda listGUI: add_edit_die(listGUI, dice), addText="Add new die", 
-                             itemsShown=4, columnNo=5, onPageChange=lambda listGUI, dice_widgets, indexes: set_page_bindings(listGUI, dice_widgets, indexes, dice), unbindTab=True)
-
-    # setting icon WHOOO
-    listGUI.getRoot().iconbitmap(f"{DATAPATH}\\icon.ico")
+                             itemsShown=4, columnNo=5, onPageChange=lambda listGUI, dice_widgets, indexes: set_page_bindings(listGUI, dice_widgets, indexes, dice), 
+                             unbindTab=True, iconPath=f"{DATAPATH}/icon.ico")
 
     listGUI.mainloop([create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
 

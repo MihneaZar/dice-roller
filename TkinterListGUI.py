@@ -10,8 +10,8 @@ class TkinterListGUI:
     """
 
     def __init__(self, root: Tk = None, rootGeometry: str = "1500x800", resizeable: Union[bool, tuple[bool, bool]] = True, rootTitle: str = "Tkinter List GUI", 
-                 addFunction: Callable[[], NoReturn] = None, addText: str = '+', itemsShown: int = 3, columnNo: int = 4,
-                 buttonFont: Font = ("Arial", 20), onPageChange: Callable[[list[list[Widget]], list[int]], NoReturn] = None, unbindTab: bool = False):
+                 addFunction: Callable[[], NoReturn] = None, onPageChange: Callable[[list[list[Widget]], list[int]], NoReturn] = None, unbindTab: bool = False, 
+                 addText: str = '+', itemsShown: int = 3, columnNo: int = 4, buttonFont: Font = ("Arial", 20), iconPath: str = None):
         """Initializes Tkinter interface.
 
         Important Notes:
@@ -41,6 +41,15 @@ class TkinterListGUI:
                                                        The function takes a TkinterListGUI object as an argument, since when a new item is added to the list,
                                                        changeItemsWidgets should be called to update the GUI's list of widgets.
 
+            onPageChange ((TkinterListGUI, list[list[Widget]], list[int]) -> 
+                         NoReturn): if provided, when the items on the current page displayed are changed, it will run this function.
+                                    The function will be provided the TkinterListGUI object, the list of items currently displayed, and the list of the item indexes. 
+                                    This can be used for things like setting key bindings or focus on a specific widget, depending on their position on the page.
+
+            unbindTab (bool): by default, Tkinter allows cycling through all the buttons in the window with the Tab key (to be 'clickable' with Space).
+                              If allowing full keyboard control through separate binds, this feature is unnecessary.
+                              Therefore, setting unbindTab to True will overwrite this Tab bind for the root window. 
+
             addText (str): the text to be displayed for the '+' (add item) button.
                            By default, '+'.
                                                        
@@ -53,14 +62,7 @@ class TkinterListGUI:
 
             buttonFont (Font): the tkinter.font.Font for the '+', '<', and '>' buttons (add item, previous page, next page).
 
-            onPageChange ((TkinterListGUI, list[list[Widget]], list[int]) -> 
-                         NoReturn): if provided, when the items on the current page displayed are changed, it will run this function.
-                                    The function will be provided the TkinterListGUI object, the list of items currently displayed, and the list of the item indexes. 
-                                    This can be used for things like setting key bindings or focus on a specific widget, depending on their position on the page.
-
-            unbindTab (bool): by default, Tkinter allows cycling through all the buttons in the window with the Tab key (to be 'clickable' with Space).
-                              If allowing full keyboard control through separate binds, this feature is unnecessary.
-                              Therefore, setting unbindTab to True will overwrite this Tab bind for the root window. 
+            iconPath (str): path to icon for the application.
 
         Returns:
             TkinterListGUI object.
@@ -87,6 +89,14 @@ class TkinterListGUI:
         self._firstItemShown = 0         # the index of the first item currently shown in the GUI
         self._buttonFont = buttonFont
         self._onPageChange = onPageChange
+
+        if iconPath:
+            # try to avoid crashing just for icon
+            try:
+                root.iconbitmap(iconPath)
+            # to be used in debugging
+            except Exception as e:
+                print(str(e))
 
         # setting root grid
         # this splits the root window into rows of equal height: one for each item, and one for the '<' and '>' buttons (previous and next page)
