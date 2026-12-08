@@ -11,6 +11,14 @@ import json
 import os
 
 HOMEPATH = os.path.dirname(os.path.realpath(__file__))
+# for whatever reason, when using the pyinstaller --onedir version of the exe, HOMEPATH is in '_internal'
+if HOMEPATH[-1] in ['/', '\\']: # just to be absolutely sure there's no problem
+    HOMEPATH = HOMEPATH[:-1]
+# calculating position of the last directory
+last_dir = max(HOMEPATH.rfind('/'), HOMEPATH.rfind('\\')) 
+# if last directory is '_internal', move up one directory
+if HOMEPATH[last_dir + 1:] == "_internal":
+    HOMEPATH = HOMEPATH[:last_dir]
 DATAPATH = f"{HOMEPATH}\\data"
 DICEPATH = f"{Path.home()}\\dice_roller_data.json"
 
