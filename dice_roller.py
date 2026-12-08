@@ -138,7 +138,6 @@ def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=Non
     # and control+down arrow key to save_die
     die_list.bind("<Control-Up>", lambda _: die_name.focus_set())
     die_list.bind("<Control-Down>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
-    die_list.bind("<Control-Enter>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
 
     return add_edit_widgets
 
@@ -207,7 +206,7 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
 
     # cancel, switch type, and edit buttons
     Button(top, command=lambda: top.destroy(), text="Cancel", font=MAINFONT).grid(column=0, row=4)
-    Button(top, command=lambda: switch_die_type(add_edit_widgets), text="Switch type", width=10, font=MAINFONT).grid(column=1, row=4)
+    Button(top, command=lambda: switch_die_type(add_edit_widgets), text="Switch Type", width=10, font=MAINFONT).grid(column=1, row=4)
     Button(top, command=lambda: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label), text="Save", font=MAINFONT).grid(column=2, row=4)
 
     # binding esc and ctrl+c to cancel
