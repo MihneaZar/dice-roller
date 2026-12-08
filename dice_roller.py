@@ -1,25 +1,21 @@
 # TODO:
 # -> README documentation
-# -> transform into exe
-# -> make a cute lil icon
 
 from tkinter import Toplevel, Entry, Text, Label, Button, N, E, NE, END 
 from tkinter.messagebox import showerror, askyesno, WARNING
 from TkinterListGUI import TkinterListGUI
 from numpy.random import randint, choice
 from pathlib import Path
-from time import sleep
+import shutil
 import json
 import os
 
-# HOMEPATH = os.path.dirname(os.path.realpath(__file__))
-# DATAPATH = f"{HOMEPATH}\\data"
-# DICEPATH = f"{DATAPATH}\\dice_data.json"
+HOMEPATH = os.path.dirname(os.path.realpath(__file__))
+DATAPATH = f"{HOMEPATH}\\data"
 DICEPATH = f"{Path.home()}\\dice_roller_data.json"
 
 if not os.path.exists(DICEPATH):
-    with open(DICEPATH, 'w') as file:
-        json.dump([], file, ensure_ascii=False, indent=4)
+    shutil.move(f"{DATAPATH}\\dice_roller_data.json", DICEPATH)
 
 # overwriting dice data if it's corrupted
 try: 
@@ -314,8 +310,6 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
 
     return die_widgets
 
-RANDOM_ROLL_RANGE = range(3, 6) # range for animation rolls before it settles
-RANDOM_ROLL_SLEEP = 0.2         # time it waits for each random roll in animation
 def roll_die(label, die):
     # interval-type die
     if MIN in die:
@@ -415,7 +409,7 @@ def main():
                              itemsShown=4, columnNo=5, onPageChange=lambda listGUI, dice_widgets, indexes: set_page_bindings(listGUI, dice_widgets, indexes, dice), unbindTab=True)
 
     # setting icon WHOOO
-    listGUI.getRoot().iconbitmap("icon.ico")
+    listGUI.getRoot().iconbitmap(f"{DATAPATH}\\icon.ico")
 
     listGUI.mainloop([create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
 
