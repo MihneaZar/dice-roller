@@ -138,6 +138,7 @@ def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=Non
     # and control+down arrow key to save_die
     die_list.bind("<Control-Up>", lambda _: die_name.focus_set())
     die_list.bind("<Control-Down>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
+    die_list.bind("<Control-Enter>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
 
     return add_edit_widgets
 
@@ -277,6 +278,12 @@ def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name
             if not askyesno("Empty item", "List includes empty item, do you want to save die?", parent=top, icon=WARNING):
                 return
 
+    # asking before saving
+    # when editing, only ask when something has actually changed
+    if die_pos is None or dice[die_pos] != die:
+        save_quest = "Save die?" if die_pos is None else "Save new configuration for die?"
+        if not askyesno("Save item", save_quest, parent=top):
+            return
 
     # editing die at die_pos
     if die_pos is not None:
