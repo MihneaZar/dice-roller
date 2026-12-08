@@ -414,6 +414,9 @@ def main():
     listGUI = TkinterListGUI(rootGeometry="750x600", rootTitle="Dice Roller", addFunction=lambda listGUI: add_edit_die(listGUI, dice), addText="Add new die", 
                              itemsShown=4, columnNo=5, onPageChange=lambda listGUI, dice_widgets, indexes: set_page_bindings(listGUI, dice_widgets, indexes, dice), unbindTab=True)
 
+    # setting icon WHOOO
+    listGUI.getRoot().iconbitmap("icon.ico")
+
     listGUI.mainloop([create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
 
 

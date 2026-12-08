@@ -9,7 +9,7 @@ EXEDIR   = f"{DISTPATH}\\dice_roller\\"
 # installing  pyinstaller if it's not already installed
 os.system("pip install pyinstaller")
 # creating exe directory
-os.system(f'pyinstaller --noconfirm --onedir --windowed --hidden-import "TkinterListGUI" "{PYPATH}"')
+os.system(f'pyinstaller --noconfirm --onedir --windowed --hidden-import "TkinterListGUI" --icon=icon.ico "{PYPATH}"')
 # removing _internal directory from homepath if it exists
 if "_internal" in os.listdir(HOMEPATH):
     shutil.rmtree(f"{HOMEPATH}\\_internal")
