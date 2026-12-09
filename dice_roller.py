@@ -188,7 +188,7 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     top.iconbitmap(f"{DATAPATH}/icon.ico")
 
     if die_pos is None:
-        top.title("Add die")
+        top.title("Add new die")
     else:
         top.title("Edit die")
 

@@ -1,6 +1,12 @@
 # Dice Roller
 A simple graphic interface for creating and rolling dice. <br>
-Run with ```python dice_roller.py```.
+Run with ```python dice_roller.py```. <br>
+The application will save its dice data in a file named ```dice_roller_data.json``` in the current user's home directory.
+
+## Document Sections
+The section titled *Utilising Dice Roller* details how Dice Roller works and how to use it. <br>
+*Keyboard Only* lists every keybind in the application which allow full control entirely from the keyboard.
+Finally, *Obtaining .exe* explains how to transform the ```.py``` file into a runnable ```.exe```.  
 
 ## Utilising Dice Roller
 Utilising the Dice Roller application should (hopefully) be simple enough. <br>
@@ -40,6 +46,32 @@ The only constraint is that at least two different character strings must be ent
 The strings can be blank, can include spaces and any other characters, and can be repeated — notably, repeating strings increases the odds of them getting picked. For example, if the strings are ```I win!```, ```I win!```, ```I win!```, ```I lose!```, ```I lose!```, ```Draw!```, and ```Draw!```:
 - ```I win!``` will have a 3 in 7 chance of rolling;
 - ```I lose!``` and ```Draw!``` will both have a 2 in 7 chance.
+
+## Keyboard Only
+Dice Roller is designed to be fully accesible from keyboard only. <br>
+This section lists every keybind in the two menus (Main Menu and Add/Edit Menu).
+
+### Main Menu
+- ```Ctrl+N``` and ```=/+``` key -> brings up the Add Menu (same as the ```Add new die``` button);
+- ```Left``` and ```Right``` arrow keys -> move between Main Menu pages (same as ```<``` and ```>```);
+- ```Up``` and ```Down``` arrow keys -> change selected die (selected die is in **bold**);
+- ```Space``` -> roll selected **(bold)** die (same as pressing ```Roll``` for that die);
+- ```Enter``` -> edit selected **(bold)** die (same as pressing ```Edit``` for that die);
+- ```Delete``` -> delete selected **(bold)** die (same as pressing ```x``` for that die);
+- ```Escape``` -> exit application.
+
+### Add/Edit Menu
+- ```Ctrl+C``` and ```Escape``` -> cancel adding/editing (same as ```Cancel```);
+- ```Ctrl+T/+Left/+Right``` (arrow keys) -> switch die type (same as ```Switch Type```);
+- ```Ctrl+S``` -> save new die / save changes (same as ```Save```);
+- ```Up``` and ```Down``` arrow keys -> move up and down between the input fields;
+- Moving down from the last field is the same as pressing ```Ctrl+S```/```Save```;
+- To move up and down from the List field, use ```Ctrl+Up/+Down```.
+
+## Obtaining .exe
+The ```py2exe.py``` script can be used to generate a Dice Roller executable. <br>
+The script will install [PyInstaller](https://pyinstaller.org/en/stable/) with ```pip``` (if not already installed) then use it to create the ```dice_roller.exe``` file. <br><br>
+!! Important note: when moving the executable, the ```dice_roller.exe``` must be moved together with the ```_internal``` folder in order to function.
 
 ## Additional Information
 Only tested on Windows 11.
