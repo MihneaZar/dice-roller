@@ -49,13 +49,16 @@ STEP = "step"
 LIST = "list"
 
 # die attributes based on type
-# (both types have name)
+# (both types have the name attribute)
 DIE_ATTR = {INTERVAL_TYPE: [MIN, MAX, STEP], LIST_TYPE: [LIST]}
 LABELS = "labels"
 
 # positions of widgets on item row (it goes die name label , roll label, roll button, edit button, delete button)
 DIE_LABEL_POS  = 0 # position of the die name label
 ROLL_LABEL_POS = 1 # position of the roll label 
+
+# default value for step is 1, for everything else it's blank
+DEFAULT_STEP = 1
 
 # widgets for adding and editing widgets (name, min, max, step, list)
 # in case of editing, it starts with the existing die attributes
@@ -108,7 +111,7 @@ def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=Non
         die_step.insert(0, die[STEP])
     # setting 1 as default step
     else:
-        die_step.insert(0, 1)
+        die_step.insert(0, DEFAULT_STEP)
     add_edit_widgets[INTERVAL_TYPE][STEP] = die_step
 
     # binding up arrow key to return to previous attribute entry
@@ -205,14 +208,14 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     switch_die_type(add_edit_widgets)
 
     # cancel, switch type, and edit buttons
-    Button(top, command=lambda: top.destroy(), text="Cancel", font=MAINFONT).grid(column=0, row=4)
+    Button(top, command=lambda: cancel_die(top, dice, add_edit_widgets, die_pos), text="Cancel", font=MAINFONT).grid(column=0, row=4)
     Button(top, command=lambda: switch_die_type(add_edit_widgets), text="Switch Type", width=10, font=MAINFONT).grid(column=1, row=4)
     Button(top, command=lambda: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label), text="Save", font=MAINFONT).grid(column=2, row=4)
 
     # binding esc and ctrl+c to cancel
-    top.bind("<Escape>", lambda _: top.destroy())
-    top.bind("<Control-c>", lambda _: top.destroy())
-    top.bind("<Control-C>", lambda _: top.destroy())
+    top.bind("<Escape>", lambda _: cancel_die(top, dice, add_edit_widgets, die_pos))
+    top.bind("<Control-c>", lambda _: cancel_die(top, dice, add_edit_widgets, die_pos))
+    top.bind("<Control-C>", lambda _: cancel_die(top, dice, add_edit_widgets, die_pos))
 
     # binding ctrl+t and left/right arrow keys to switch type
     top.bind("<Control-t>", lambda _: switch_die_type(add_edit_widgets))
@@ -223,6 +226,73 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     # binding ctrl+s to save 
     top.bind("<Control-s>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
     top.bind("<Control-S>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
+
+def cancel_die(top, dice, widgets, die_pos=None):
+    # for each attribute:
+    # if adding, check if it's been changed from default (step is 1, everything else is empty)
+    # if editing, check if it's been changed from the existing die if the attribute is of the existing die's type
+    #             OR check if it's been changed from default if it is of the other type                           
+    changed = False
+
+    # when editing, curr_type will be the type of the existing die
+    curr_type = None if die_pos is None else INTERVAL_TYPE if MIN in dice[die_pos] else LIST_TYPE
+
+    # first, check name, if it's not blank when adding or not the same when editing
+    name = widgets[NAME].get()
+    if (curr_type is None and (name and not name.isspace())) or (curr_type is not None and name != dice[die_pos][NAME]):
+        changed = True
+
+    # then check by attributes of type
+    # check BOTH types for changes from default/existing die
+     
+    # first, interval
+    for attr in DIE_ATTR[INTERVAL_TYPE]:
+        attr_val = widgets[INTERVAL_TYPE][attr].get()
+
+        # adding or editing a list die
+        if curr_type in [None, LIST_TYPE]:
+            # attribute is not step, check if blank
+            if attr != STEP:
+                if (attr_val and not attr_val.isspace()):
+                    changed = True
+
+            # attribute is step, check if it's not "1" (easier to check by changing int to string than vice-versa)
+            elif attr_val != str(DEFAULT_STEP):
+                changed = True
+
+        # editing an interval die, simply check against the existing die
+        # again, easier to transform dice attribute to string than vice-versa
+        else:
+            if attr_val != str(dice[die_pos][attr]):
+                print(attr_val)
+                print(str(dice[die_pos]))
+                changed = True
+
+    # then, list
+    die_list = widgets[LIST_TYPE][LIST].get("1.0","end-1c").split("\n")
+
+    # for adding or editing an interval die, check if list is empty
+    # ignore empty elements in list
+    if curr_type in [None, INTERVAL_TYPE]: 
+        if [elem for elem in die_list if elem and not elem.isspace()]:
+            changed = True
+
+    # editing a list die, check if list is not identical to existing one
+    elif die_list != dice[die_pos][LIST]:
+        changed = True
+            
+    # if any of the conditions above are True, then die attributes have been changed
+    # and the cancel question is shown, otherwise question is skipped
+    if changed:
+        # question for adding
+        if die_pos is None and not askyesno("Cancel adding", "Cancel the creation of new die?", parent=top):
+            return
+
+        # question for editing
+        if die_pos is not None and not askyesno("Cancel editing", "Cancel changes to existing die?", parent=top):
+            return
+
+    top.destroy()
 
 def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name_label=None):
     die = {NAME: widgets[NAME].get()}
