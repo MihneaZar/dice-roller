@@ -60,7 +60,32 @@ ROLL_LABEL_POS = 1 # position of the roll label
 # default value for step is 1, for everything else it's blank
 DEFAULT_STEP = 1
 
-# widgets for adding and editing widgets (name, min, max, step, list)
+
+# widgets for die in the list GUI
+def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
+    # creating new list of die widgets
+    die_widgets = []
+
+    # die name label
+    die_name_label = Label(listGUI.getRoot(), text=dice[die_pos][NAME], font=MAINFONT)
+    die_widgets.append(die_name_label)
+
+    # roll label
+    die_roll_label = Label(listGUI.getRoot(), text="", font=MAINFONT)
+    die_widgets.append(die_roll_label)
+
+    # roll button
+    die_widgets.append(Button(listGUI.getRoot(), command=lambda: roll_die(die_roll_label, dice[die_pos]), text="Roll", font=MAINFONT))
+
+    # edit button
+    die_widgets.append(Button(listGUI.getRoot(), command=lambda: add_edit_die(listGUI, dice, die_pos, die_name_label), text="Edit", font=MAINFONT))
+
+    # delete button
+    die_widgets.append(Button(listGUI.getRoot(), command=lambda: delete_die(listGUI, dice, die_pos), text='x', font=MAINFONT))
+
+    return die_widgets
+
+# widgets for adding and editing dice (name, min, max, step, list)
 # in case of editing, it starts with the existing die attributes
 def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=None):
     # all labels for adding/editing dice that change based on die type are placed directly into the vector corresponding to the type
@@ -144,6 +169,7 @@ def create_add_edit_widgets(listGUI, top, dice, die_pos=None, die_name_label=Non
 
     return add_edit_widgets
 
+# switching die type when adding/editing die
 def switch_die_type(widgets):
     # hiding widgets of current die type
     current_type = widgets[TYPE]
@@ -176,6 +202,7 @@ def switch_die_type(widgets):
     # setting focus to name
     widgets[NAME].focus_set()
 
+# function for creating the add/edit menu
 def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=None):
     top = Toplevel()
     top.geometry("520x450")
@@ -227,6 +254,7 @@ def add_edit_die(listGUI: TkinterListGUI, dice, die_pos=None, die_name_label=Non
     top.bind("<Control-s>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
     top.bind("<Control-S>", lambda _: save_die(listGUI, top, dice, add_edit_widgets, die_pos, die_name_label))
 
+# function for canceling add/edit
 def cancel_die(top, dice, widgets, die_pos=None):
     # for each attribute:
     # if adding, check if it's been changed from default (step is 1, everything else is empty)
@@ -294,6 +322,7 @@ def cancel_die(top, dice, widgets, die_pos=None):
 
     top.destroy()
 
+# function for saving add/edit
 def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name_label=None):
     die = {NAME: widgets[NAME].get()}
 
@@ -373,30 +402,7 @@ def save_die(listGUI: TkinterListGUI, top, dice, widgets, die_pos=None, die_name
     # exit 'add die' window
     top.destroy()
 
-# widgets for die in the list GUI
-def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
-    # creating new list of die widgets
-    die_widgets = []
-
-    # die name label
-    die_name_label = Label(listGUI.getRoot(), text=dice[die_pos][NAME], font=MAINFONT)
-    die_widgets.append(die_name_label)
-
-    # roll label
-    die_roll_label = Label(listGUI.getRoot(), text="", font=MAINFONT)
-    die_widgets.append(die_roll_label)
-
-    # roll button
-    die_widgets.append(Button(listGUI.getRoot(), command=lambda: roll_die(die_roll_label, dice[die_pos]), text="Roll", font=MAINFONT))
-
-    # edit button
-    die_widgets.append(Button(listGUI.getRoot(), command=lambda: add_edit_die(listGUI, dice, die_pos, die_name_label), text="Edit", font=MAINFONT))
-
-    # delete button
-    die_widgets.append(Button(listGUI.getRoot(), command=lambda: delete_die(listGUI, dice, die_pos), text='x', font=MAINFONT))
-
-    return die_widgets
-
+# function for rolling a die
 def roll_die(label, die):
     # interval-type die
     if MIN in die:
@@ -425,6 +431,7 @@ def roll_die(label, die):
         # a simple choice from the list
         label.configure(text=choice(die[LIST]))
 
+# function for deleting a die
 def delete_die(listGUI: TkinterListGUI, dice, die_pos):
     # unfortunately, all widgets have to be recreated when a die is deleted
     # since their position in both the dice vector and the widget lists have changed
@@ -472,8 +479,8 @@ def change_selected_die(selected_pos, listGUI: TkinterListGUI, dice_widgets, ind
     listGUI.getRoot().bind("<Return>", lambda _: add_edit_die(listGUI, dice, die_pos=indexes[new_pos], die_name_label=dice_widgets[new_pos][DIE_LABEL_POS]))
     listGUI.getRoot().bind("<Delete>", lambda _: delete_die(listGUI, dice, die_pos=indexes[new_pos]))
 
-
-def set_page_bindings(listGUI: TkinterListGUI, dice_widgets, indexes, dice):
+# reconfiguring die selection when changing page or die gets added/deleted
+def set_die_selection(listGUI: TkinterListGUI, dice_widgets, indexes, dice):
     # unselecting all dice name labels
     for widgets in dice_widgets:
         widgets[DIE_LABEL_POS].configure(font=MAINFONT)
@@ -493,7 +500,7 @@ def main():
     dice = json.load(open(DICEPATH, encoding="utf-8"))
 
     listGUI = TkinterListGUI(rootGeometry="750x600", rootTitle="Dice Roller", addFunction=lambda listGUI: add_edit_die(listGUI, dice), addText="Add new die", 
-                             itemsShown=4, columnNo=5, onPageChange=lambda listGUI, dice_widgets, indexes: set_page_bindings(listGUI, dice_widgets, indexes, dice), 
+                             itemsShown=4, columnNo=5, onPageChange=lambda listGUI, dice_widgets, indexes: set_die_selection(listGUI, dice_widgets, indexes, dice), 
                              unbindTab=True, iconPath=f"{DATAPATH}/icon.ico")
 
     listGUI.mainloop([create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
