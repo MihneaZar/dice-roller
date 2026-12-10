@@ -10,19 +10,27 @@ import shutil
 import json
 import os
 
+
+# this path is simply for moving the initial 'dice_roller_data.json' (with the default dice)
+# from the project's 'data' folder into the current user's home directory
 HOMEPATH = os.path.dirname(os.path.realpath(__file__))
 # for whatever reason, when using the pyinstaller --onedir version of the exe, HOMEPATH is in '_internal'
 if HOMEPATH[-1] in ['/', '\\']: # just to be absolutely sure there's no problem
     HOMEPATH = HOMEPATH[:-1]
 # calculating position of the last directory
-last_dir = max(HOMEPATH.rfind('/'), HOMEPATH.rfind('\\')) 
+last_dir = max(HOMEPATH.rfind('/'), HOMEPATH.rfind('\\'))
+# this is for running the .exe instead of .py
 # if last directory is '_internal', move up one directory
 if HOMEPATH[last_dir + 1:] == "_internal":
     HOMEPATH = HOMEPATH[:last_dir]
+# project's 'data' folder
 DATAPATH = f"{HOMEPATH}\\data"
+
+# this is the actual file used for saving dice data, once it's been moved from the 'data' folder
 DICEPATH = f"{Path.home()}\\dice_roller_data.json"
 
-if not os.path.exists(DICEPATH):
+# moving 'dice_roller_data.json' from 'data' to user homedir 
+if not os.path.exists(DICEPATH) and os.path.exists(f"{DATAPATH}\\dice_roller_data.json"):
     shutil.move(f"{DATAPATH}\\dice_roller_data.json", DICEPATH)
 
 # overwriting dice data if it's corrupted
@@ -32,6 +40,7 @@ except (FileNotFoundError, UnicodeDecodeError, json.decoder.JSONDecodeError):
     with open(DICEPATH, 'w') as file:
         json.dump([], file, ensure_ascii=False, indent=4)
 
+# primary font of the application
 MAINFONT = ("Arial", 20)
 # bold for showing selected die 
 MAINFONTBOLD = ("Arial", 20, "bold")
@@ -57,7 +66,7 @@ LABELS = "labels"
 DIE_LABEL_POS  = 0 # position of the die name label
 ROLL_LABEL_POS = 1 # position of the roll label 
 
-# default value for step is 1, for everything else it's blank
+# default value for step is 1, for everything else default is blank
 DEFAULT_STEP = 1
 
 
@@ -434,7 +443,7 @@ def roll_die(label, die):
 # function for deleting a die
 def delete_die(listGUI: TkinterListGUI, dice, die_pos):
     # unfortunately, all widgets have to be recreated when a die is deleted
-    # since their position in both the dice vector and the widget lists have changed
+    # since their position in both the dice list and the list of widget lists have changed
     if askyesno(f"Delete", f"Delete '{dice[die_pos][NAME]}'?"):
         del dice[die_pos]
         listGUI.changeItemsWidgets(deleteItems=range(len(dice) + 1), addItems=[create_die_widgets(listGUI, dice, die_pos) for die_pos in range(len(dice))])
