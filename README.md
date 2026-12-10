@@ -1,7 +1,10 @@
 # Dice Roller
 A simple graphic interface for creating and rolling dice. <br>
 Run with ```python dice_roller.py```. <br>
-The application will save its dice data in a file named ```dice_roller_data.json``` in the current user's home directory.
+The application will save the dice information in a file named ```dice_roller_data.json``` in the current user's home directory.
+
+## Technical README
+The explanations for how Dice Roller was developed with the help of the [TkinterListGUI](https://github.com/MihneaZar/TkinterListGUI) interface can be found in ```README_TECHNICAL.md```. It details both how to use the TkinterListGUI class, and how the interactive dice elements were implemented.
 
 ## Document Sections
 The section titled *Utilising Dice Roller* details how Dice Roller works and how to use it. <br>
@@ -29,6 +32,8 @@ Depending on the type of die, different input fields (other than the name, which
 There are two types of die: interval and list. To switch between types, click the ```Switch Type``` button in the Add/Edit Menu. <br>
 To save the new die or the changes to an existing die, click the ```Save``` button. <br>
 To close the menu without saving, click ```Cancel```.
+
+### Types of die
 
 #### Interval die
 The interval die has a minimum value, a maximum value, and a step. <br>

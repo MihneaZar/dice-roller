@@ -400,13 +400,13 @@ def create_die_widgets(listGUI: TkinterListGUI, dice, die_pos):
 def roll_die(label, die):
     # interval-type die
     if MIN in die:
-        # for the sake of simplicity, we take the amount of steps from min value to max value, based on the value of step
-        # and that way, we multiply a random number of steps (smaller or equal to the steps to max) with the value of step
-        # and add it to the min value, to obtain a random value between min and max
+        # for the sake of simplicity, we take the amount of steps from Min to Max, with one step equal to Step
+        # and that way, we multiply a random number of steps (smaller or equal to the number of steps to Max) 
+        # with Step, and add it to Min, to obtain a random value between Min and Max
         interval = (die[MAX] - die[MIN]) // die[STEP]
 
-        # calculating the maximum number of decimal places
-        # there is no need with a higher precision
+        # calculating the maximum number of decimal places between Min, Max, and Step
+        # there is no need for a higher precision
         max_decimals = 0
         for attr in DIE_ATTR[INTERVAL_TYPE]:
             attr_str = str(die[attr])
@@ -415,7 +415,7 @@ def roll_die(label, die):
 
         value = die[MIN] + die[STEP] * randint(interval + 1)
         # since the value is directly calculated only using Min and Step, if only Max is float, it will still output an int
-        # this is purely for consistency
+        # therefore, this is purely for consistency, so that if any of Min, Max and Step are float, so is the roll
         value = float(value) if isinstance(die[MAX], float) else value 
 
         label.configure(text=str(round(value, max_decimals)))
