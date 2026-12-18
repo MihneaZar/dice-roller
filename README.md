@@ -1,4 +1,6 @@
 # Dice Roller
+
+## Description
 A simple graphic interface for creating and rolling dice. <br>
 Run with ```python dice_roller.py```. <br>
 The application will save the dice information in a file named ```dice_roller_data.json``` in the current user's home directory.
